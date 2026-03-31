@@ -1,0 +1,94 @@
+import tasks from "../models/tasks.js";
+import { ObjectId } from "mongodb";
+
+export async function getAll(_, res) {
+  try {
+    const taskData = await tasks.find();
+    res.render("allTasks", { tasks: taskData });
+  } catch (error) {
+    console.error("Error fetching tasks:", error);
+    res.status(500).json({ error: "Failed to fetch tasks" });
+  }
+}
+
+export async function addTasks(req, res) {
+  try {
+    const taskData = req.body;
+    const result = await tasks.create(taskData);
+    if (result) {
+      res.redirect("/v1/tasks");
+    } else {
+      res.redirect("/v1/add");
+    }
+  } catch (error) {
+    res.status(500).send({
+      message: "Task Not Added",
+      success: false,
+      error: error.message,
+    });
+  }
+}
+
+export function addTask(_, res) {
+  res.render("addTasks");
+}
+
+export async function deleteTasks(req, res) {
+  try {
+    const result = await tasks.deleteOne({ _id: new ObjectId(req.params.id) });
+    if (result.deletedCount > 0) {
+      res.redirect("/v1/tasks");
+    } else {
+      res.send("Task not found");
+    }
+  } catch (error) {
+    console.error("Delete error:", error);
+    res.status(500).send({
+      message: "Task Not Deleted",
+      success: false,
+      error: error.message,
+    });
+  }
+}
+export async function updateTasks(req, res) {
+  try {
+    const updateData = {
+      $set: {
+        title: req.body.title,
+        description: req.body.description,
+      },
+    };
+    const filter = { _id: new ObjectId(req.params.id) };
+    const result = await tasks.updateOne(filter, updateData);
+
+    if (result.modifiedCount > 0) {
+      res.redirect("/v1/tasks");
+    } else if (result.matchedCount === 0) {
+      res.status(404).send("Task not found");
+    } else {
+      res.send("No changes made to the task");
+    }
+  } catch (error) {
+    console.error("Update error:", error);
+    res.status(500).send({
+      message: "Task Not Updated",
+      success: false,
+      error: error.message,
+    });
+  }
+}
+
+export async function updateTask(req, res) {
+  try {
+    const result = await tasks.findOne({ _id: new ObjectId(req.params.id) });
+
+    if (result) {
+      res.render("updateTask", { result });
+    } else {
+      res.status(404).send("Task not found");
+    }
+  } catch (error) {
+    console.error("Error fetching task for update:", error);
+    res.status(500).send("Error getting task");
+  }
+}
