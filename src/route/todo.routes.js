@@ -7,6 +7,8 @@ import {
   updateTasks,
   updateTask,
   getAll,
+  tasksData,
+  deleteApi,
 } from "../controllers/todo.controller.js";
 
 dbConnection();
@@ -15,9 +17,11 @@ router.use(express.urlencoded({ extended: true }));
 router.use(express.json());
 
 router.get("/tasks", getAll);
+router.get("/tasks-api", tasksData);
 router.post("/add", addTasks);
 router.get("/addTask", addTask);
 router.get("/delete/:id", deleteTasks);
+router.delete("/delete/:id", deleteApi);
 router.get("/update/:id", updateTask);
 router.post("/update/:id", updateTasks);
 
