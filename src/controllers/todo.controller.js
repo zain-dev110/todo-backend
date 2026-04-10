@@ -25,28 +25,31 @@ export async function addTasks(req, res) {
   try {
     const taskData = req.body;
     const result = await tasks.create(taskData);
-    if (result) {
-      res.status(201).json({
+    const isJsonRequest = req.headers.accept === "application/json";
+
+    if (isJsonRequest) {
+      // For API/Testing - return JSON
+      return res.status(201).json({
         success: true,
         message: "Task created successfully",
         data: {
           _id: result._id,
           title: result.title,
           description: result.description,
-          completed: result.completed || false,
-          createdAt: result.createdAt,
-          updatedAt: result.updatedAt,
         },
       });
     } else {
-      res.redirect("/v1/add");
+      return res.redirect("/v1/tasks");
     }
+
+    // res.redirect("/v1/tasks");
   } catch (error) {
-    res.status(500).send({
-      message: "Task Not Added",
-      success: false,
-      error: error.message,
-    });
+    if (req.headers.accept === "application/json") {
+      return res.status(400).json({ success: false, message: error.message });
+    } else {
+      req.flash("error", error.message);
+      return res.redirect("/v1/tasks/new");
+    }
   }
 }
 
