@@ -9,7 +9,6 @@ import {
   getAll,
   tasksData,
   deleteApi,
-  addTasksApi,
 } from "../controllers/todo.controller.js";
 
 dbConnection();

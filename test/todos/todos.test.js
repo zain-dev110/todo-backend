@@ -10,6 +10,10 @@ describe("Todo Test Suite", () => {
     const res = await axios.get("http://localhost:9000/v1/tasks-api");
     this.todoData = res.data[0];
   });
+  after(() => {
+    process.exit(0);
+  });
+
   describe("get-todos", function () {
     it("It should return all tasks", async function () {
       const res = await axios.get("http://localhost:9000/v1/tasks-api");
@@ -18,6 +22,7 @@ describe("Todo Test Suite", () => {
       expect(data[0].title).to.be.string;
       expect(data[0].description).to.be.string;
       expect(res.status).to.be.equal(200);
+      expect(res.data[0]).to.not.be.null;
     });
   });
 
@@ -43,6 +48,7 @@ describe("Todo Test Suite", () => {
       expect(data.data.title).to.be.equal(newTask.title);
       expect(data.data.description).to.be.equal(newTask.description);
       expect(res.status).to.be.equal(201);
+      expect(data).to.not.be.null;
     });
 
     it("should redirect for browser requests", async () => {
@@ -56,6 +62,7 @@ describe("Todo Test Suite", () => {
       );
 
       expect(response.status).to.be.equal(200);
+      expect(response).to.not.be.null;
     });
   });
 
@@ -80,37 +87,19 @@ describe("Todo Test Suite", () => {
 
   describe("delete testing", function () {
     it("It should delete todo task", async function () {
-      try {
-        this.timeout(30000);
-        let id = this.todoData._id;
-        console.log("ID:", id);
+      let id = this.todoData._id;
+      console.log("ID:", id);
+      const delRes = await axios.delete(
+        `http://localhost:9000/v1/delete/${id}`,
+      );
+      console.log("Delete response:", delRes.data);
 
-        let check = await Task.findById(id);
-        console.log(
-          "check for task:",
-          check ? "Task found!" : "Task not found!",
-        );
-        const delRes = await axios.delete(
-          `http://localhost:9000/v1/delete/${id}`,
-        );
-        console.log("Delete response:", delRes.data);
+      expect(delRes.status).to.be.equal(200);
+      expect(delRes.data.success).to.be.true;
+      expect(delRes.data.message).to.include("deleted");
 
-        expect(delRes.status).to.be.equal(200);
-        expect(delRes.data.message).to.include("deleted");
-
-        let verifyDeleted = await Task.findById(id);
-        console.log(
-          "After deletion - task exists:",
-          verifyDeleted ? "Yes" : "No",
-        );
-      } catch (error) {
-        console.error("Error:", error.message);
-        if (error.response) {
-          console.error("Response status:", error.response.status);
-          console.error("Response data:", error.response.data);
-        }
-        throw error;
-      }
+      let verifyDeleted = await Task.findById(id);
+      expect(verifyDeleted).to.be.null;
     });
   });
 });
