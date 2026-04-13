@@ -4,12 +4,18 @@ import Task from "../../src/models/tasks.js";
 import dbConnection from "../../src/config/dbConfig.js";
 
 describe("Todo Test Suite", () => {
-  beforeEach(async function () {
-    dbConnection();
-
-    const res = await axios.get("http://localhost:9000/v1/tasks-api");
-    this.todoData = res.data[0];
+  before(async function () {
+    await dbConnection();
   });
+
+  beforeEach(async function () {
+    const testTask = new Task({
+      title: "Test Task",
+      description: "This is a test task",
+    });
+    this.todoData = await testTask.save();
+  });
+
   after(() => {
     process.exit(0);
   });
@@ -69,7 +75,7 @@ describe("Todo Test Suite", () => {
   describe("Update todos", function () {
     it("It should update todo task", async function () {
       const updateData = {
-        title: "learning Tests",
+        title: "Test Task",
         description: this.todoData.description || "start learning",
       };
       const res = await axios.post(
