@@ -79,10 +79,16 @@
     }
 
     .delete {
-        background: #dc3545;
+    font-weight: bold;
+    font-size: small;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 5px;
+    background: #dc3545;
     }
 
     .delete:hover {
+        cursor: pointer;
         background: #a71d2a;
     }
 
@@ -123,7 +129,7 @@
                             <% } %>
                             <div class="actions">
                                 <a class="edit" href="/v1/update/<%= task._id %>">Edit Task</a>
-                            <a class="delete" href="/v1/delete/<%= task._id %>">Delete Task</a>
+                            <button  class="delete" onclick="deleteTask('<%= task._id %>');return false;">Delete</button>
                             </div>
                         </li>
                     <% }) %>
@@ -135,5 +141,19 @@
 
         </div>
     </div>
+
+    <script>
+        async function deleteTask(taskId) {
+           const res =  await fetch(`http://localhost:9000/v1/delete/${taskId}`, {
+                method: 'DELETE'
+            });
+            if (res.ok) {
+                // alert('Task deleted successfully');
+                location.reload();
+            } else {
+                alert('Failed to delete task');
+            }
+        }
+    </script>
 </body>
 </html>

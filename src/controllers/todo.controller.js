@@ -10,6 +10,15 @@ export async function getAll(_, res) {
     res.status(500).json({ error: "Failed to fetch tasks" });
   }
 }
+export async function getSingle(req, res) {
+  try {
+    const taskData = await tasks.findOne({ _id: new ObjectId(req.params.id) });
+    res.send(taskData);
+  } catch (error) {
+    console.error("Error fetching tasks:", error);
+    res.status(500).json({ error: "Failed to fetch tasks" });
+  }
+}
 
 export async function tasksData(_, res) {
   try {
@@ -28,7 +37,6 @@ export async function addTasks(req, res) {
     const isJsonRequest = req.headers.accept === "application/json";
 
     if (isJsonRequest) {
-      // For API/Testing - return JSON
       return res.status(201).json({
         success: true,
         message: "Task created successfully",
@@ -41,8 +49,6 @@ export async function addTasks(req, res) {
     } else {
       return res.redirect("/v1/tasks");
     }
-
-    // res.redirect("/v1/tasks");
   } catch (error) {
     if (req.headers.accept === "application/json") {
       return res.status(400).json({ success: false, message: error.message });
@@ -58,24 +64,6 @@ export function addTask(_, res) {
 }
 
 export async function deleteTasks(req, res) {
-  try {
-    const result = await tasks.deleteOne({ _id: new ObjectId(req.params.id) });
-    if (result.deletedCount > 0) {
-      res.redirect("/v1/tasks");
-    } else {
-      res.send("Task not found");
-    }
-  } catch (error) {
-    console.error("Delete error:", error);
-    res.status(500).send({
-      message: "Task Not Deleted",
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export async function deleteApi(req, res) {
   try {
     const result = await tasks.deleteOne({ _id: new ObjectId(req.params.id) });
 

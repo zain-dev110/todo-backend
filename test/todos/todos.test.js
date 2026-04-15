@@ -6,9 +6,6 @@ import dbConnection from "../../src/config/dbConfig.js";
 describe("Todo Test Suite", () => {
   before(async function () {
     await dbConnection();
-  });
-
-  beforeEach(async function () {
     const testTask = new Task({
       title: "Test Task",
       description: "This is a test task",
@@ -35,8 +32,8 @@ describe("Todo Test Suite", () => {
   describe("create-todos", function () {
     it("It should create todo tasks", async function () {
       const newTask = {
-        title: "Learning Tests",
-        description: "learn test what matters",
+        title: "Test Task",
+        description: "This is a test task",
       };
 
       const res = await axios.post(
@@ -59,8 +56,8 @@ describe("Todo Test Suite", () => {
 
     it("should redirect for browser requests", async () => {
       const newTask = {
-        title: "Learnig",
-        description: "learn test what matters",
+        title: "Test task",
+        description: "This is a test task",
       };
       const response = await axios.post(
         "http://localhost:9000/v1/add",
@@ -75,8 +72,8 @@ describe("Todo Test Suite", () => {
   describe("Update todos", function () {
     it("It should update todo task", async function () {
       const updateData = {
-        title: "Test Task",
-        description: this.todoData.description || "start learning",
+        title: "Test Task" || this.todoData.title,
+        description: this.todoData.description || "This is a test task",
       };
       const res = await axios.post(
         `http://localhost:9000/v1/update/${this.todoData._id}`,
@@ -94,11 +91,9 @@ describe("Todo Test Suite", () => {
   describe("delete testing", function () {
     it("It should delete todo task", async function () {
       let id = this.todoData._id;
-      console.log("ID:", id);
       const delRes = await axios.delete(
         `http://localhost:9000/v1/delete/${id}`,
       );
-      console.log("Delete response:", delRes.data);
 
       expect(delRes.status).to.be.equal(200);
       expect(delRes.data.success).to.be.true;
