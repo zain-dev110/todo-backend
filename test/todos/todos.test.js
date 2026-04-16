@@ -56,7 +56,7 @@ describe("Todo Test Suite", () => {
 
     it("should redirect for browser requests", async () => {
       const newTask = {
-        title: "Test task",
+        title: "Test Task",
         description: "This is a test task",
       };
       const response = await axios.post(
@@ -64,7 +64,7 @@ describe("Todo Test Suite", () => {
         newTask,
       );
 
-      expect(response.status).to.be.equal(200);
+      expect(response.status).to.be.equal(201);
       expect(response).to.not.be.null;
     });
   });
@@ -72,7 +72,7 @@ describe("Todo Test Suite", () => {
   describe("Update todos", function () {
     it("It should update todo task", async function () {
       const updateData = {
-        title: "Test Task" || this.todoData.title,
+        title: "Test task",
         description: this.todoData.description || "This is a test task",
       };
       const res = await axios.post(

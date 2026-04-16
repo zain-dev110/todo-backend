@@ -33,8 +33,10 @@ export async function tasksData(_, res) {
 export async function addTasks(req, res) {
   try {
     const taskData = req.body;
+
     const result = await tasks.create(taskData);
-    const isJsonRequest = req.headers.accept === "application/json";
+    const contentType = req.headers["content-type"];
+    const isJsonRequest = contentType === "application/json";
 
     if (isJsonRequest) {
       return res.status(201).json({
@@ -53,7 +55,7 @@ export async function addTasks(req, res) {
     if (req.headers.accept === "application/json") {
       return res.status(400).json({ success: false, message: error.message });
     } else {
-      req.flash("error", error.message);
+      console.error("Error adding task:", error);
       return res.redirect("/v1/tasks/new");
     }
   }
